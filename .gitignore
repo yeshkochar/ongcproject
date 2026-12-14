@@ -1,0 +1,17 @@
+# Runtime secrets and local SQLite databases
+server/ras.db*
+server/.session_secret
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Compiled agent/packaging binaries and build artifacts
+agent/dist/
+dist/
+*.rpm
+
+# macOS metadata
+.DS_Store

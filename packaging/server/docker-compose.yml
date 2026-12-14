@@ -1,0 +1,33 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ras-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+
+  ras-server:
+    build:
+      context: ../..
+      dockerfile: packaging/server/Dockerfile
+    container_name: ras-server
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    ports:
+      - "8000:8000"
+    environment:
+      RAS_OLLAMA_URL: "http://ollama:11434"
+      RAS_OLLAMA_MODEL: "qwen3:4b"
+      RAS_ADMIN_USER: "${RAS_ADMIN_USER:-admin}"
+      RAS_ADMIN_PASSWORD: "${RAS_ADMIN_PASSWORD:-admin123}"
+      RAS_AGENT_TOKEN: "${RAS_AGENT_TOKEN:-change-me-lan-token}"
+      RAS_SESSION_SECRET: "${RAS_SESSION_SECRET:-change-me-session-secret}"
+    volumes:
+      - ras_data:/app/server
+
+volumes:
+  ollama_models:
+  ras_data:

@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ONGC Infra Control</title>
+    <link rel="stylesheet" href="styles.css?v=24" />
+  </head>
+  <body>
+    <div class="app-root">
+      <!-- COMPACT ENTERPRISE HEADER (62px) -->
+      <header class="top-header">
+        <div class="header-left">
+          <img src="assets/ongc-logo.png" alt="ONGC Logo" class="header-logo" />
+          <span class="header-sep" aria-hidden="true"></span>
+          <div class="header-title-wrap">
+            <h1 class="header-title">ONGC Infra Control</h1>
+            <span class="env-pill">LAN</span>
+          </div>
+        </div>
+
+        <div class="header-center">
+          <div class="global-search-box">
+            <span class="search-ico" id="ico-global-search"></span>
+            <label class="sr-only" for="global-search-input">Search machines</label>
+            <input
+              id="global-search-input"
+              type="search"
+              class="global-search-input"
+              placeholder="Search hostname, IP, OS, department, group..."
+              autocomplete="off"
+            />
+            <kbd class="search-kbd">⌘K</kbd>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div id="conn-pill" class="conn-pill is-off" role="status">
+            <span class="conn-dot"></span>
+            <span id="conn-pill-text">Disconnected</span>
+          </div>
+
+          <span id="header-last-refresh" class="refresh-stamp mono-text" title="Last successful refresh">
+            Synced: —
+          </span>
+
+          <button type="button" id="manual-refresh-btn" class="hdr-icon-btn" title="Refresh now" aria-label="Refresh data">
+            <span id="ico-refresh"></span>
+          </button>
+
+          <button type="button" id="notif-bell-btn" class="hdr-icon-btn hdr-bell-btn" title="Alerts &amp; Incidents" aria-label="Open alerts">
+            <span id="ico-bell"></span>
+            <span id="notif-badge" class="notif-badge hidden">0</span>
+          </button>
+
+          <button type="button" id="theme-toggle-btn" class="hdr-icon-btn" title="Toggle light/dark mode" aria-label="Toggle theme">
+            <span id="ico-theme"></span>
+          </button>
+
+          <div id="profile-menu-wrap" class="profile-wrap hidden">
+            <button type="button" id="profile-trigger-btn" class="profile-btn" aria-expanded="false">
+              <span id="profile-avatar" class="profile-avatar">A</span>
+              <span id="profile-username" class="profile-name">admin</span>
+            </button>
+            <div id="profile-dropdown" class="profile-dropdown hidden" role="menu">
+              <div class="profile-dd-meta">
+                <strong id="profile-dd-user">admin</strong>
+                <span id="profile-dd-role" class="mono-text">admin</span>
+              </div>
+              <button type="button" id="logout-btn" class="profile-dd-item" role="menuitem">Sign out</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- BODY SHELL: COLLAPSIBLE SIDEBAR + MAIN WORKSPACE -->
+      <div class="body-shell">
+        <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+          <div class="sidebar-top-row">
+            <span class="sidebar-brand-label">Navigation</span>
+            <button type="button" id="sidebar-collapse-btn" class="sidebar-collapse-btn" title="Collapse sidebar" aria-label="Collapse sidebar">
+              <span id="ico-collapse"></span>
+            </button>
+          </div>
+
+          <nav class="sidebar-nav">
+            <div class="nav-group-label">MONITORING</div>
+            <button type="button" class="nav-item is-active" data-view="dashboard" title="Dashboard">
+              <span class="nav-ico" data-icon="layout-dashboard"></span>
+              <span class="nav-text">Dashboard</span>
+            </button>
+            <button type="button" class="nav-item" data-view="topology" title="Network Topology">
+              <span class="nav-ico" data-icon="network"></span>
+              <span class="nav-text">Network Topology</span>
+            </button>
+            <button type="button" class="nav-item" data-view="machines" title="Machines">
+              <span class="nav-ico" data-icon="server"></span>
+              <span class="nav-text">Machines</span>
+              <span id="nav-badge-machines" class="nav-badge">0</span>
+            </button>
+            <button type="button" class="nav-item" data-view="performance" title="Performance">
+              <span class="nav-ico" data-icon="activity"></span>
+              <span class="nav-text">Performance</span>
+            </button>
+            <button type="button" class="nav-item" data-view="alerts" title="Alerts &amp; Incidents">
+              <span class="nav-ico" data-icon="bell"></span>
+              <span class="nav-text">Alerts &amp; Incidents</span>
+              <span id="nav-badge-alerts" class="nav-badge nav-badge-warn hidden">0</span>
+            </button>
+
+            <div class="nav-group-label">ADMINISTRATION</div>
+            <button type="button" class="nav-item" data-view="console" title="Command Centre">
+              <span class="nav-ico" data-icon="terminal"></span>
+              <span class="nav-text">Command Centre</span>
+            </button>
+            <button type="button" class="nav-item" data-view="groups" title="Machine Groups">
+              <span class="nav-ico" data-icon="layers"></span>
+              <span class="nav-text">Machine Groups</span>
+            </button>
+            <button type="button" class="nav-item" data-view="reports" title="Reports">
+              <span class="nav-ico" data-icon="file-text"></span>
+              <span class="nav-text">Reports</span>
+            </button>
+
+            <div class="nav-group-label">SYSTEM</div>
+            <button type="button" class="nav-item" data-view="audit" title="Audit Logs">
+              <span class="nav-ico" data-icon="shield"></span>
+              <span class="nav-text">Audit Logs</span>
+              <span id="nav-badge-audit" class="nav-badge">0</span>
+            </button>
+            <button type="button" class="nav-item" data-view="users" title="User Management">
+              <span class="nav-ico" data-icon="users"></span>
+              <span class="nav-text">User Management</span>
+            </button>
+            <button type="button" class="nav-item" data-view="settings" title="Settings">
+              <span class="nav-ico" data-icon="settings"></span>
+              <span class="nav-text">Settings</span>
+            </button>
+          </nav>
+
+          <div class="sidebar-footer">
+            <div class="sf-row">
+              <span id="sidebar-ws-dot" class="conn-dot is-off"></span>
+              <span id="sidebar-ws-text" class="sf-text">Stream offline</span>
+            </div>
+            <div class="sf-meta">
+              <span id="sidebar-user-label">Signed out</span>
+              <span class="mono-text">v2.0</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="main-workspace">
+          <!-- BACKEND DISCONNECTED NOTICE -->
+          <div id="backend-banner" class="sys-banner hidden" role="alert">
+            <span>
+              <strong>Server disconnected.</strong> Check your FastAPI server status or configure the endpoint in Settings.
+            </span>
+            <div class="sys-banner-actions">
+              <button type="button" id="banner-retry-btn" class="btn-outline btn-sm">Retry</button>
+              <button type="button" id="banner-settings-btn" class="btn-maroon btn-sm">Settings</button>
+            </div>
+          </div>
+
+          <!-- VIEW: DASHBOARD -->
+          <section id="view-dashboard" class="view-panel">
+            <!-- ROW 1: HEADING, LAST UPDATE, FILTERS -->
+            <div class="dash-row-1">
+              <h2 class="page-h2">Fleet overview</h2>
+              <div class="dash-controls">
+                <span id="dash-last-update" class="sub-stamp">Updated just now</span>
+                <select id="dash-group-filter" class="select-sm" aria-label="Filter by machine group">
+                  <option value="all">All Groups</option>
+                </select>
+                <select id="dash-status-filter" class="select-sm" aria-label="Filter by status">
+                  <option value="all">All Statuses</option>
+                  <option value="healthy">Healthy</option>
+                  <option value="warning">Warning</option>
+                  <option value="critical">Critical</option>
+                  <option value="offline">Offline</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- ROW 2: FIVE HORIZONTAL KPI CARDS -->
+            <div class="kpi-row">
+              <button type="button" class="kpi-card" data-kpi-filter="all">
+                <span class="kpi-ico kpi-ico-info" data-icon="server"></span>
+                <div class="kpi-copy">
+                  <span class="kpi-label">Total machines</span>
+                  <strong id="kpi-total" class="kpi-num tabular">0</strong>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-card kpi-healthy" data-kpi-filter="online">
+                <span class="kpi-ico kpi-ico-healthy" data-icon="check-circle"></span>
+                <div class="kpi-copy">
+                  <span class="kpi-label">Online</span>
+                  <strong id="kpi-online" class="kpi-num tabular">0</strong>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-card kpi-warning" data-kpi-filter="warning">
+                <span class="kpi-ico kpi-ico-warning" data-icon="alert-triangle"></span>
+                <div class="kpi-copy">
+                  <span class="kpi-label">Warning</span>
+                  <strong id="kpi-warning" class="kpi-num tabular">0</strong>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-card kpi-critical" data-kpi-filter="critical">
+                <span class="kpi-ico kpi-ico-critical" data-icon="x-octagon"></span>
+                <div class="kpi-copy">
+                  <span class="kpi-label">Critical</span>
+                  <strong id="kpi-critical" class="kpi-num tabular">0</strong>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-card kpi-offline" data-kpi-filter="offline">
+                <span class="kpi-ico kpi-ico-offline" data-icon="wifi-off"></span>
+                <div class="kpi-copy">
+                  <span class="kpi-label">Offline</span>
+                  <strong id="kpi-offline" class="kpi-num tabular">0</strong>
+                </div>
+              </button>
+            </div>
+
+            <!-- ROW 3: LEFT (TOPOLOGY + SELECTED MACHINE CHARTS) | RIGHT (COMMAND CONSOLE) -->
+            <div id="dash-split-row" class="dash-split-row">
+              <div id="dash-left-col" class="dash-left-col">
+                <!-- TOPOLOGY PANEL -->
+                <section id="topology-card" class="card topo-card">
+                  <div class="card-toolbar">
+                    <div class="topo-title-left">
+                      <span class="topo-title-ico" data-icon="network"></span>
+                      <h3 class="card-h3">Network topology</h3>
+                    </div>
+
+                    <div class="topo-controls">
+                      <div class="view-tabs" role="tablist" aria-label="Topology view mode">
+                        <button type="button" class="vtab is-active" data-topo-mode="3d" role="tab" aria-selected="true">3D</button>
+                        <button type="button" class="vtab" data-topo-mode="2d" role="tab" aria-selected="false">2D</button>
+                        <button type="button" class="vtab" data-topo-mode="table" role="tab" aria-selected="false">Table</button>
+                      </div>
+                      <button type="button" id="topo-cluster" class="btn-tool" title="Cluster by group">Cluster</button>
+                      <button type="button" id="topo-reset" class="btn-tool" title="Reset camera">Reset</button>
+                      <button type="button" id="topo-fullscreen" class="btn-tool" title="Full-screen">
+                        <span data-icon="maximize"></span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="topo-3d-wrap" class="topo-stage">
+                    <canvas id="topo-3d-canvas" class="topo-canvas"></canvas>
+                    <div id="topo-tooltip" class="topo-tooltip hidden"></div>
+                    <div class="topo-zoom-float">
+                      <button type="button" id="topo-zoom-in" class="btn-zoom" title="Zoom in">+</button>
+                      <button type="button" id="topo-zoom-out" class="btn-zoom" title="Zoom out">−</button>
+                      <button type="button" id="topo-fit" class="btn-zoom" title="Fit to screen">Fit</button>
+                    </div>
+                    <div class="topo-legend">
+                      <span><i class="lg-dot lg-healthy"></i>Healthy</span>
+                      <span><i class="lg-dot lg-warning"></i>Warning</span>
+                      <span><i class="lg-dot lg-critical"></i>Critical</span>
+                      <span><i class="lg-dot lg-offline"></i>Offline</span>
+                    </div>
+                  </div>
+
+                  <div id="topo-2d-wrap" class="topo-2d-stage hidden"></div>
+
+                  <div id="topo-table-wrap" class="topo-table-stage hidden">
+                    <div class="table-scroll">
+                      <table class="data-table">
+                        <thead>
+                          <tr>
+                            <th>Health</th>
+                            <th>Hostname</th>
+                            <th>IP</th>
+                            <th>OS</th>
+                            <th>CPU</th>
+                            <th>RAM</th>
+                            <th>Disk</th>
+                            <th>Last Seen</th>
+                          </tr>
+                        </thead>
+                        <tbody id="topo-table-body"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- SELECTED MACHINE PERFORMANCE -->
+                <section class="card perf-row-card">
+                  <div class="card-head-row">
+                    <div>
+                      <h3 id="row4-title" class="card-h3">Selected Machine</h3>
+                      <span id="row4-sub" class="sub-stamp">Select a machine to view live telemetry</span>
+                    </div>
+                    <div class="dash-controls">
+                      <div class="time-range-group" role="group" aria-label="Time range">
+                        <button type="button" class="tr-btn" data-window="300">5m</button>
+                        <button type="button" class="tr-btn is-active" data-window="900">15m</button>
+                        <button type="button" class="tr-btn" data-window="3600">1h</button>
+                        <button type="button" class="tr-btn" data-window="21600">6h</button>
+                        <button type="button" class="tr-btn" data-window="86400">24h</button>
+                      </div>
+                      <button type="button" id="open-details-btn" class="btn-outline btn-sm hidden">Details</button>
+                    </div>
+                  </div>
+                  <div id="row4-charts-grid" class="charts-3-grid"></div>
+                </section>
+              </div>
+
+              <!-- VERTICAL RESIZER -->
+              <div id="console-resizer" class="split-resizer" title="Drag to resize console" role="separator" aria-orientation="vertical"></div>
+
+              <!-- RIGHT: INTELLIGENT COMMAND CONSOLE -->
+              <section id="console-panel" class="card console-card">
+                <div class="console-head">
+                  <div class="console-title-row">
+                    <span class="console-ico" data-icon="terminal"></span>
+                    <h3>Command Console</h3>
+                  </div>
+                  <div class="console-head-btns">
+                    <button type="button" id="console-clear-btn" class="btn-tool" title="Clear console">Clear</button>
+                    <button type="button" id="console-export-btn" class="btn-tool" title="Export results">Export</button>
+                    <button type="button" id="console-expand-btn" class="btn-tool" title="Expand / Fullscreen">
+                      <span data-icon="maximize"></span>
+                    </button>
+                    <button type="button" id="console-collapse-btn" class="btn-tool" title="Collapse console">
+                      <span data-icon="chevron-right"></span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="console-target-bar">
+                  <span class="target-lbl">Targets:</span>
+                  <div id="console-target-chips" class="target-chips-wrap"></div>
+                  <select id="console-target-mode" class="select-xs" aria-label="Target selection mode">
+                    <option value="selected">Selected</option>
+                    <option value="all_online">All Online</option>
+                  </select>
+                </div>
+
+                <div id="console-quick-actions" class="quick-actions-grid"></div>
+
+                <div id="console-thread" class="console-thread" aria-live="polite"></div>
+
+                <div class="console-input-area">
+                  <div id="console-autocomplete" class="autocomplete-box hidden"></div>
+                  <form id="console-form" class="console-form" novalidate>
+                    <textarea
+                      id="console-input"
+                      rows="1"
+                      class="console-textarea"
+                      placeholder="Ask or run command... (Enter to send, Shift+Enter newline, ↑↓ history)"
+                    ></textarea>
+                    <button id="console-send-btn" type="submit" class="btn-maroon btn-send" disabled title="Execute">
+                      <span data-icon="send"></span>
+                    </button>
+                  </form>
+                </div>
+              </section>
+            </div>
+
+            <!-- ROW 5: RECENT ALERTS & RECENT ADMINISTRATIVE ACTIVITY -->
+            <div class="row5-grid">
+              <section class="card">
+                <div class="card-head-row">
+                  <h3 class="card-h3">Recent Alerts</h3>
+                  <button type="button" class="link-btn" data-jump-view="alerts">View all</button>
+                </div>
+                <div id="row5-alerts-list" class="compact-list"></div>
+              </section>
+
+              <section class="card">
+                <div class="card-head-row">
+                  <h3 class="card-h3">Recent Administrative Activity</h3>
+                  <button type="button" class="link-btn" data-jump-view="audit">Audit logs</button>
+                </div>
+                <div id="row5-audit-list" class="compact-list"></div>
+              </section>
+            </div>
+          </section>
+
+          <!-- VIEW: FULL NETWORK TOPOLOGY -->
+          <section id="view-topology" class="view-panel hidden">
+            <div class="dash-row-1">
+              <h2 class="page-h2">Network Topology</h2>
+              <span class="sub-stamp">Interactive 3D &amp; 2D LAN map</span>
+            </div>
+            <div id="full-topo-host"></div>
+          </section>
+
+          <!-- VIEW: MACHINES TABLE -->
+          <section id="view-machines" class="view-panel hidden">
+            <div class="dash-row-1">
+              <h2 class="page-h2">Machines Fleet</h2>
+              <div class="dash-controls">
+                <select id="machines-os-filter" class="select-sm">
+                  <option value="all">All OS</option>
+                </select>
+                <select id="machines-status-filter" class="select-sm">
+                  <option value="all">All Health</option>
+                  <option value="healthy">Healthy</option>
+                  <option value="warning">Warning</option>
+                  <option value="critical">Critical</option>
+                  <option value="offline">Offline</option>
+                </select>
+                <select id="machines-density" class="select-sm" title="Table density">
+                  <option value="comfortable">Comfortable</option>
+                  <option value="compact">Compact</option>
+                </select>
+                <button type="button" id="machines-csv-btn" class="btn-outline btn-sm">Export CSV</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div id="machines-bulk-bar" class="bulk-bar hidden">
+                <span id="machines-bulk-count">0 selected</span>
+                <button type="button" id="machines-run-selected-btn" class="btn-maroon btn-sm">Target in Console</button>
+              </div>
+              <div class="table-scroll">
+                <table id="machines-table" class="data-table">
+                  <thead>
+                    <tr>
+                      <th><input type="checkbox" id="machines-select-all" aria-label="Select all machines" /></th>
+                      <th data-sort="hostname">Hostname</th>
+                      <th data-sort="ip">IP Address</th>
+                      <th data-sort="osVersion">Operating System</th>
+                      <th>Kernel</th>
+                      <th data-sort="cpuPercent">CPU</th>
+                      <th data-sort="memPercent">RAM</th>
+                      <th data-sort="diskPercent">Disk</th>
+                      <th>Uptime</th>
+                      <th>Last Heartbeat</th>
+                      <th>Health</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="machines-tbody"></tbody>
+                </table>
+              </div>
+              <div id="machines-pagination" class="pagination-bar"></div>
+            </div>
+          </section>
+
+          <!-- VIEW: PERFORMANCE -->
+          <section id="view-performance" class="view-panel hidden">
+            <div class="dash-row-1">
+              <h2 class="page-h2">Performance Monitoring</h2>
+              <select id="perf-machine-select" class="select-sm"></select>
+            </div>
+            <div id="perf-charts-container" class="charts-3-grid"></div>
+          </section>
+
+          <!-- VIEW: ALERTS & INCIDENTS -->
+          <section id="view-alerts" class="view-panel hidden">
+            <div class="dash-row-1">
+              <h2 class="page-h2">Alerts &amp; Incidents</h2>
+              <div class="dash-controls">
+                <select id="alerts-sev-filter" class="select-sm">
+                  <option value="all">All Severities</option>
+                  <option value="critical">Critical</option>
+                  <option value="warning">Warning</option>
+                </select>
+                <select id="alerts-status-filter" class="select-sm">
+                  <option value="all">All Statuses</option>
+                  <option value="active">Active</option>
+                  <option value="acknowledged">Acknowledged</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+              </div>
+            </div>
+            <div class="card">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Severity</th>
+                      <th>Machine</th>
+                      <th>Metric</th>
+                      <th>Description</th>
+                      <th>Timestamp</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="alerts-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: COMMAND CENTRE (DEDICATED 2-COLUMN WORKBENCH) -->
+          <section id="view-console" class="view-panel hidden">
+            <div class="dash-row-1">
+              <h2 class="page-h2">Command Centre</h2>
+              <span class="sub-stamp">Multi-target execution &amp; structured reporting</span>
+            </div>
+
+            <div class="cc-grid">
+              <!-- LEFT: TARGETS & SELECTED TARGET -->
+              <div class="cc-left-col">
+                <section class="card cc-targets-card">
+                  <div class="cc-card-title-row">
+                    <span class="cc-ico-maroon" data-icon="layers"></span>
+                    <h3 class="card-h3">Targets</h3>
+                  </div>
+
+                  <div class="cc-seg-tabs" role="tablist" aria-label="Target filter tabs">
+                    <button type="button" class="cc-seg-tab is-active" data-cc-tab="machines">Machines</button>
+                    <button type="button" class="cc-seg-tab" data-cc-tab="groups">Groups</button>
+                    <button type="button" class="cc-seg-tab" data-cc-tab="saved">Saved</button>
+                  </div>
+
+                  <input
+                    id="cc-target-search"
+                    type="search"
+                    class="input-sm cc-search-input"
+                    placeholder="Search machines..."
+                    autocomplete="off"
+                  />
+
+                  <div id="cc-target-list" class="cc-target-list"></div>
+                </section>
+
+                <section class="card cc-selected-card">
+                  <div class="cc-card-title-row">
+                    <span class="cc-ico-maroon" data-icon="server"></span>
+                    <h3 class="card-h3">Selected Target</h3>
+                  </div>
+
+                  <div id="cc-selected-details" class="cc-selected-details"></div>
+                </section>
+              </div>
+
+              <!-- RIGHT: TERMINAL ASSISTANT -->
+              <section class="card cc-assistant-card">
+                <div class="cc-assistant-head">
+                  <div class="cc-assistant-title">
+                    <span class="cc-badge-ico" data-icon="terminal"></span>
+                    <h3>Terminal Assistant</h3>
+                  </div>
+                  <div class="cc-head-actions">
+                    <button type="button" id="cc-clear-btn" class="btn-outline btn-sm">Clear</button>
+                    <button type="button" id="cc-export-btn" class="btn-outline btn-sm">Export</button>
+                  </div>
+                </div>
+
+                <div class="cc-target-strip">
+                  <span class="target-lbl">Target:</span>
+                  <div id="cc-active-chips" class="target-chips-wrap"></div>
+                </div>
+
+                <div id="cc-quick-bar" class="cc-quick-bar"></div>
+
+                <div id="cc-thread" class="cc-thread" aria-live="polite"></div>
+
+                <form id="cc-form" class="cc-input-bar" novalidate>
+                  <div class="cc-input-wrap">
+                    <span class="cc-prompt-prefix mono-text">&gt;_</span>
+                    <input
+                      id="cc-input"
+                      type="text"
+                      class="cc-text-input"
+                      placeholder="Ask the terminal assistant..."
+                      autocomplete="off"
+                    />
+                  </div>
+                  <button id="cc-execute-btn" type="submit" class="btn-maroon cc-exec-btn" disabled>
+                    <span>&#9654; Execute</span>
+                  </button>
+                </form>
+              </section>
+            </div>
+          </section>
+
+          <!-- VIEW: MACHINE GROUPS -->
+          <section id="view-groups" class="view-panel hidden">
+            <div class="dash-row-1">
+              <h2 class="page-h2">Machine Groups</h2>
+              <form id="create-group-form" class="inline-form">
+                <input id="new-group-name" type="text" class="input-sm" placeholder="New group name (e.g. Prod-DB)" required />
+                <select id="new-group-cat" class="select-sm">
+                  <option value="department">Department</option>
+                  <option value="location">Location</option>
+                  <option value="os">OS</option>
+                  <option value="subnet">Subnet</option>
+                </select>
+                <button type="submit" class="btn-maroon btn-sm">Create Group</button>
+              </form>
+            </div>
+            <div id="groups-grid" class="groups-grid"></div>
+          </section>
+
+          <!-- VIEW: REPORTS -->
+          <section id="view-reports" class="view-panel hidden">
+            <div class="dash-row-1">
+              <h2 class="page-h2">Infrastructure &amp; Compliance Reports</h2>
+              <div class="dash-controls">
+                <button type="button" id="report-csv-btn" class="btn-outline btn-sm">Export Audit CSV</button>
+                <button type="button" id="report-print-btn" class="btn-maroon btn-sm">Print / Save PDF</button>
+              </div>
+            </div>
+            <div id="report-summary-card" class="card"></div>
+          </section>
+
+          <!-- VIEW: AUDIT LOGS -->
+          <section id="view-audit" class="view-panel hidden">
+            <div class="dash-row-1">
+              <h2 class="page-h2">Audit Logs</h2>
+              <div class="dash-controls">
+                <input id="audit-search" type="search" class="input-sm" placeholder="Filter command, machine, admin..." />
+                <select id="audit-status-filter" class="select-sm">
+                  <option value="all">All Statuses</option>
+                  <option value="success">Success</option>
+                  <option value="blocked">Blocked</option>
+                  <option value="unsupported">Unsupported</option>
+                  <option value="offline">Offline</option>
+                  <option value="failed">Failed</option>
+                </select>
+                <button type="button" id="audit-csv-btn" class="btn-outline btn-sm">Export CSV</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>Administrator</th>
+                      <th>Target Machine</th>
+                      <th>Request</th>
+                      <th>Executed Command</th>
+                      <th>Duration</th>
+                      <th>Status</th>
+                      <th>Result</th>
+                    </tr>
+                  </thead>
+                  <tbody id="audit-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: USER MANAGEMENT -->
+          <section id="view-users" class="view-panel hidden">
+            <div class="dash-row-1">
+              <h2 class="page-h2">User Management</h2>
+              <form id="create-user-form" class="inline-form">
+                <input id="new-user-name" type="text" class="input-sm" placeholder="Username" required />
+                <input id="new-user-pass" type="password" class="input-sm" placeholder="Password (min 6)" required />
+                <select id="new-user-role" class="select-sm">
+                  <option value="operator">Operator</option>
+                  <option value="admin">Admin</option>
+                </select>
+                <button type="submit" class="btn-maroon btn-sm">Add User</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Username</th>
+                      <th>Role</th>
+                      <th>Created</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: SETTINGS -->
+          <section id="view-settings" class="view-panel hidden">
+            <div class="dash-row-1">
+              <h2 class="page-h2">System Settings &amp; Backend Configuration</h2>
+            </div>
+            <div class="settings-2-grid">
+              <div class="card">
+                <h3 class="card-h3">Alert Thresholds</h3>
+                <form id="thresholds-form" class="settings-form">
+                  <label class="form-row"><span>CPU Warning (%)</span><input id="th-cpu-warn" type="number" class="input-sm" min="10" max="100" /></label>
+                  <label class="form-row"><span>RAM Warning (%)</span><input id="th-ram-warn" type="number" class="input-sm" min="10" max="100" /></label>
+                  <label class="form-row"><span>Disk Warning (%)</span><input id="th-disk-warn" type="number" class="input-sm" min="10" max="100" /></label>
+                  <label class="form-row"><span>Disk Critical (%)</span><input id="th-disk-crit" type="number" class="input-sm" min="10" max="100" /></label>
+                  <label class="form-row"><span>Heartbeat Timeout (sec)</span><input id="th-hb-timeout" type="number" class="input-sm" min="10" max="600" /></label>
+                  <button type="submit" class="btn-maroon btn-sm">Save Thresholds</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <h3 class="card-h3">Backend API &amp; WebSocket Endpoints</h3>
+                <form id="api-settings-form" class="settings-form">
+                  <label class="form-row"><span>REST API Base URL</span><input id="cfg-api-url" type="url" class="input-sm mono-text" required /></label>
+                  <label class="form-row"><span>WebSocket URL</span><input id="cfg-ws-url" type="text" class="input-sm mono-text" required /></label>
+                  <div class="sys-banner-actions">
+                    <button type="submit" class="btn-maroon btn-sm">Save &amp; Reconnect</button>
+                    <button type="button" id="test-health-btn" class="btn-outline btn-sm">Test /health</button>
+                  </div>
+                </form>
+                <div id="health-result-box" class="health-box hidden mono-text"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- MACHINE DETAILS SLIDE-OVER DRAWER -->
+    <div id="machine-drawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-host-title">
+      <div class="drawer-panel">
+        <div class="drawer-head">
+          <div>
+            <span class="drawer-eyebrow">Machine Details</span>
+            <h2 id="drawer-host-title" class="mono-text">—</h2>
+          </div>
+          <button type="button" id="drawer-close-btn" class="btn-outline btn-sm">Close</button>
+        </div>
+        <div class="drawer-tabs" role="tablist">
+          <button type="button" class="dtab is-active" data-dtab="overview">Overview</button>
+          <button type="button" class="dtab" data-dtab="performance">Performance</button>
+          <button type="button" class="dtab" data-dtab="history">Command History</button>
+          <button type="button" class="dtab" data-dtab="alerts">Alerts</button>
+        </div>
+        <form id="machine-display-form" class="settings-form">
+          <label class="form-row">
+            <span>Display name</span>
+            <input id="machine-display-name" class="input-sm" type="text" maxlength="80" />
+          </label>
+          <label><input id="machine-hide-topology" type="checkbox" /> Hide from topology</label>
+          <div><button id="machine-display-save" type="submit" class="btn-maroon btn-sm">Save changes</button></div>
+        </form>
+        <div id="drawer-body" class="drawer-body"></div>
+      </div>
+    </div>
+
+    <!-- LOGIN OVERLAY -->
+    <div id="auth-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <div class="modal-card">
+        <span class="drawer-eyebrow">ONGC Infra Control</span>
+        <h2 id="auth-title" class="modal-h2">Administrator Sign In</h2>
+        <form id="login-form" class="settings-form">
+          <label class="form-row"><span>Username</span><input id="login-username" type="text" class="input-sm" value="admin" required /></label>
+          <label class="form-row"><span>Password</span><input id="login-password" type="password" class="input-sm" placeholder="Default: admin123" required /></label>
+          <div id="login-error" class="login-err hidden" role="alert"></div>
+          <button id="login-submit-btn" type="submit" class="btn-maroon">Sign In</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script defer src="src/icons.js?v=22"></script>
+    <script defer src="src/health.js?v=22"></script>
+    <script defer src="src/topology3d.js?v=23"></script>
+    <script defer src="src/charts.js?v=22"></script>
+    <script defer src="src/apiClient.js?v=25"></script>
+    <script defer src="src/app.js?v=25"></script>
+  </body>
+</html>

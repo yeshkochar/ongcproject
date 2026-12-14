@@ -1,0 +1,16 @@
+[Unit]
+Description=Remote Administration System Client Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ras-agent
+Group=ras-agent
+EnvironmentFile=/etc/ras-agent/agent.env
+ExecStart=/usr/local/bin/ras-agent -server ${RAS_SERVER_URL}
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
