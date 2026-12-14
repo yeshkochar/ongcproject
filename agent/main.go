@@ -2,6 +2,7 @@
 package main
 
 import (
+	"bufio"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -252,6 +253,44 @@ func main() {
 		}
 		log.Printf("Successfully installed and started ONGC agent -> %s", resolvedURL)
 		return
+	}
+
+	// Interactive one-step installer when launched directly with no flags and no env/config override.
+	if flag.NFlag() == 0 && os.Getenv("RAS_SERVER_URL") == "" && readConfigFileURL() == "" {
+		fmt.Println("============================================================")
+		fmt.Println("  ONGC Infra Control - Client Agent Installer")
+		fmt.Println("============================================================")
+		fmt.Printf("Default Admin Server: %s\n", bakedServerURL)
+		fmt.Print("Enter Admin Server IP (or press Enter for default): ")
+		reader := bufio.NewReader(os.Stdin)
+		input, _ := reader.ReadString('\n')
+		input = strings.TrimSpace(input)
+		if input != "" {
+			if strings.HasPrefix(input, "ws://") || strings.HasPrefix(input, "wss://") {
+				resolvedURL = input
+			} else {
+				resolvedURL = fmt.Sprintf("ws://%s:8000/ws/agent", input)
+			}
+		}
+
+		fmt.Printf("\nInstalling background service -> %s ...\n", resolvedURL)
+		if err := installSelf(resolvedURL); err != nil {
+			fmt.Printf("\nCould not install startup service (%v).\n", err)
+			if runtime.GOOS == "windows" {
+				fmt.Println("Tip: Right-click and choose 'Run as administrator' for auto-start on boot.")
+			} else if runtime.GOOS == "linux" {
+				fmt.Println("Tip: Run with 'sudo ./ONGC-Client-RHEL79-Setup' for auto-start on boot.")
+			}
+			fmt.Println("\nConnecting in foreground for this session instead (Ctrl+C to stop)...")
+		} else {
+			fmt.Println("\nSUCCESS! Client agent installed and started in the background.")
+			fmt.Println("This machine will now appear online in the Admin Dashboard automatically (even after reboot).")
+			if runtime.GOOS == "windows" {
+				fmt.Print("\nPress Enter to close this window...")
+				_, _ = reader.ReadString('\n')
+			}
+			return
+		}
 	}
 
 	hostname := *customName

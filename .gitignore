@@ -12,6 +12,10 @@ __pycache__/
 agent/dist/
 dist/
 *.rpm
+packaging/server/win-installer/payload.zip
+packaging/server/win-installer/*.exe
+packaging/server/rhel-installer/payload.tar.gz
+packaging/server/rhel-installer/ONGC-Infra-Control-Admin-RHEL79-Setup
 
 # macOS metadata
 .DS_Store
